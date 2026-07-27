@@ -229,7 +229,6 @@ rule-providers:
     url: "https://v6.gh-proxy.org/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/nvidia.mrs"
 
 rules:
-  - AND,((NETWORK,UDP),(DST-PORT,443),(OR,(NOT,((RULE-SET,CN_IP))),(NOT,((RULE-SET,CN_域))))),REJECT
   - RULE-SET,Applications,DIRECT
   - RULE-SET,Fake-IP-Filter,DIRECT
   - RULE-SET,Private_域,DIRECT
