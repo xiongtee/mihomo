@@ -1,44 +1,48 @@
 mixed-port: 7890
 ipv6: true
 mode: rule
-allow-lan: false
+allow-lan: true
 unified-delay: true
 tcp-concurrent: true
-log-level: silent
+log-level: warning
 bind-address: "*"
 find-process-mode: strict
-external-controller: 0.0.0.0:9090
+external-controller: 127.0.0.1:9090
 external-ui-url: "https://v6.gh-proxy.org/https://github.com/Zephyruso/zashboard/releases/latest/download/dist-no-fonts.zip"
 external-ui: "dashboard"
-secret: ""
+
+skip-auth-prefixes:
+  - 10.0.0.0/8
+  - 172.16.0.0/12
+  - 192.168.0.0/16
+  - 127.0.0.1/8
+  - 100.64.0.0/10
+  - ::1/128
+  - fc00::/7
+  - fe80::/10
 
 p: &p
   type: http
   interval: 86400
-  health-check:
-    enable: true
-    url: "https://www.gstatic.com/generate_204"
-    interval: 3600
-    timeout: 5000
+  health-check: { enable: true, url: https://g.cn/generate_204, interval: 600, lazy: true }
   proxy: SUB
   exclude-filter: "(?i)官网|邀请|到期|更新|验证|剩余|频道|长期|推广|分享|周期|我的"
   header:
-    User-Agent:
-      - "ClashMetaForAndroid/v2.11.26"
+    User-Agent: ["clash-verge/v2.5.1", "ClashMetaForAndroid/2.11.26.Meta"]
 
 proxy-providers:
   sm:
     <<: *p
     path: ./proxy_provider/sm.yaml
-    url: ""
+    url: "https://sub-1.smjcdh.top/smjc/api/v1/client/subscribe?token=36efa3d26097c01e0b27ce2f66edf2f3"
   lx:
     <<: *p
     path: ./proxy_provider/lx.yaml
-    url: ""
+    url: "https://7777699.xyz/api/v1/owo?OwO=a89710159ed57d0c0041bd5d5c6c57ae"
   cx:
     <<: *p
     path: ./proxy_provider/cx.yaml
-    url: ""
+    url: "https://xn--9kqs1lo79d.cc/api/v1/chuixue?token=6cbcf81cb9e3d7617e586ac9321aefa0"
 
 profile:
   store-selected: true
@@ -46,10 +50,18 @@ profile:
 
 ntp:
   enable: true
-  write-to-system: false
+  write-to-system: true
   server: ntp.ntsc.ac.cn
   port: 123
   interval: 60
+
+hosts:
+  'dns.alidns.com': ['223.5.5.5', '223.6.6.6', '2400:3200::1', '2400:3200:baba::1']
+  'doh.pub': ['1.12.12.12', '120.53.53.53', '2402:4e00::', '2402:4e00:1::']
+  'dns.cloudflare.com': ['1.1.1.1', '1.0.0.1', '2606:4700:4700::1111', '2606:4700:4700::1001']
+  'dns.google': ['8.8.8.8', '8.8.4.4', '2001:4860:4860::8888', '2001:4860:4860::8844']
+  'services.googleapis.cn': ['services.googleapis.com']
+  'google.cn': ['google.com']
 
 sniffer:
   enable: true
@@ -66,37 +78,53 @@ sniffer:
       ports: [443, 8443]
   force-domain:
     - "+.v2ex.com"
+    - "+.netflix.com"
+    - "+.nflxvideo.net"
+    - "+.amazonaws.com"
+    - "+.media.dssott.com"
   skip-domain:
     - "Mijia Cloud"
+    - "+.io.mi.com"
+    - "+.oray.com"
+    - "+.sunlogin.net"
+    - "+.apple.com"
+    - "+.push.apple.com"
 
 tun:
   enable: false
-  device: mihomo
-  stack: mixed
+  device: Meta
+  stack: mips
+  congestion-controller: cubic
+  auto-route: true
+  auto-detect-interface: true
+  dns-mode: hijack
   dns-hijack:
     - any:53
     - tcp://any:53
+  strict-route: true
+  inet6-address:
+    - 2001:2::1/126
   udp-timeout: 300
-  auto-route: true
-  strict-route: false
-  auto-detect-interface: true
   endpoint-independent-nat: false
   route-exclude-address:
-    - "192.168.0.0/16"
-    - "10.0.0.0/8"
-    - "172.16.0.0/12"
+    - 127.0.0.0/8
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - fe80::/10
 
 dns:
   enable: true
   ipv6: true
   cache-algorithm: arc
-  prefer-h3: true
+  prefer-h3: false
   use-hosts: true
   use-system-hosts: true
-  listen: 0.0.0.0:1053
+  respect-rules: true
+  listen: 127.0.0.1:1053
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
-  fake-ip-range6: fdfe:dcba:9876::1/64
+  fake-ip-range6: 2001:2::/48
   fake-ip-filter-mode: rule
   fake-ip-filter:
     - RULE-SET,CN_Domain,real-ip
@@ -106,11 +134,20 @@ dns:
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
+    - 2400:3200::1
   proxy-server-nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
   nameserver-policy:
+    "+.arpa":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
     "RULE-SET:CN_Domain":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+    "RULE-SET:Private_Domain":
+      - system
+    "RULE-SET:Fake-IP-Filter":
       - https://dns.alidns.com/dns-query
       - https://doh.pub/dns-query
   nameserver:
@@ -122,19 +159,19 @@ dns:
   direct-nameserver-follow-policy: true
 
 pr: &pr
-    type: select
-    proxies: [Proxy,HK,SG,JP,TW,Other,DIRECT]
+  type: select
+  proxies: [Proxy, HK, SG, JP, TW, Other, DIRECT]
 
 proxy-groups:
-  - {name: Proxy, type: select, proxies: [HK, SG, JP, TW, Other, DIRECT]}
-  - {name: SUB, type: select, proxies: [DIRECT, Proxy]}
-  - {name: AI, <<: *pr}
-  - {name: TG, <<: *pr}
-  - {name: HK, type: select, include-all: true, filter: "^(?=.*(港|香港|HK)).*$"}
-  - {name: SG, type: select, include-all: true, filter: "^(?=.*(坡|新加坡|SG|Singapore)).*$"}
-  - {name: JP, type: select, include-all: true, filter: "^(?=.*(日|日本|JP|Japan)).*$"}
-  - {name: TW, type: select, include-all: true, filter: "^(?=.*(台|台湾|TW|Taiwan)).*$"}
-  - {name: Other, type: select, include-all: true, filter: "^(?!.*(港|香港|HK|坡|新加坡|SG|Singapore|日|日本|JP|Japan|台|台湾|TW|Taiwan)).*$"}
+  - { name: Proxy, type: select, proxies: [HK, SG, JP, TW, Other, DIRECT] }
+  - { name: SUB, type: select, proxies: [DIRECT, Proxy] }
+  - { name: AI, <<: *pr }
+  - { name: TG, <<: *pr }
+  - { name: HK, type: select, include-all: true, filter: "^(?=.*(港|香港|HK)).*$" }
+  - { name: SG, type: select, include-all: true, filter: "^(?=.*(坡|新加坡|SG|Singapore)).*$" }
+  - { name: JP, type: select, include-all: true, filter: "^(?=.*(日|日本|JP|Japan)).*$" }
+  - { name: TW, type: select, include-all: true, filter: "^(?=.*(台|台湾|TW|Taiwan)).*$" }
+  - { name: Other, type: select, include-all: true, filter: "^(?!.*(港|香港|HK|坡|新加坡|SG|Singapore|日|日本|JP|Japan|台|台湾|TW|Taiwan)).*$" }
 
 rule-anchor:
   Class: &Class { type: http, behavior: classical, format: text, interval: 86400 }
