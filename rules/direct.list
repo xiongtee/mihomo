@@ -1,10 +1,12 @@
+DOMAIN-SUFFIX,pool.ntp.org
 DOMAIN-SUFFIX,gamer520.com
 DOMAIN-SUFFIX,steamzg.com
 DOMAIN-SUFFIX,magicskyrim.net
 DOMAIN-SUFFIX,my.dnshe.com
 DOMAIN-SUFFIX,sensenova.cn
+DOMAIN-SUFFIX,yuchu.tv
 DOMAIN-KEYWORD,jsdelivr
 DOMAIN-KEYWORD,v6.gh-proxy
 DOMAIN-KEYWORD,steamcontent
 DOMAIN-KEYWORD,origin-a
-DOMAIN-SUFFIX,yuchu.tv
+DOMAIN-KEYWORD,gh-proxy
