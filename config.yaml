@@ -227,14 +227,6 @@ rule-providers:
     <<: *Domain
     path: ./rules/GamesCN_Domain.mrs
     url: "https://v6.gh-proxy.org/https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/games-cn.mrs"
-  Microsoft_Domain:
-    <<: *Domain
-    path: ./rules/Microsoft_Domain.mrs
-    url: "https://v6.gh-proxy.org/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo-lite/geosite/microsoft.mrs"
-  Nvidia_Domain:
-    <<: *Domain
-    path: ./rules/Nvidia_Domain.mrs
-    url: "https://v6.gh-proxy.org/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/nvidia.mrs"
 
 rules:
   - RULE-SET,Applications,DIRECT
@@ -243,8 +235,6 @@ rules:
   - RULE-SET,Private_IP,DIRECT,no-resolve
   - RULE-SET,Directlist,DIRECT
   - RULE-SET,GamesCN_Domain,DIRECT
-  - RULE-SET,Microsoft_Domain,DIRECT
-  - RULE-SET,Nvidia_Domain,DIRECT
   - RULE-SET,AI_Domain,AI
   - RULE-SET,AI_IP,AI,no-resolve
   - RULE-SET,Telegram_Domain,TG
