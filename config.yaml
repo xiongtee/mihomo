@@ -4,9 +4,9 @@ mode: rule
 allow-lan: true
 unified-delay: true
 tcp-concurrent: true
-log-level: warning
+log-level: info
 bind-address: "*"
-find-process-mode: strict
+find-process-mode: always
 external-controller: 127.0.0.1:9090
 external-ui-url: "https://v6.gh-proxy.org/https://github.com/Zephyruso/zashboard/releases/latest/download/dist-no-fonts.zip"
 external-ui: "dashboard"
@@ -34,15 +34,15 @@ proxy-providers:
   sm:
     <<: *p
     path: ./proxy_provider/sm.yaml
-    url: "https://sub-1.smjcdh.top/smjc/api/v1/client/subscribe?token=36efa3d26097c01e0b27ce2f66edf2f3"
+    url: ""
   lx:
     <<: *p
     path: ./proxy_provider/lx.yaml
-    url: "https://7777699.xyz/api/v1/owo?OwO=a89710159ed57d0c0041bd5d5c6c57ae"
+    url: ""
   cx:
     <<: *p
     path: ./proxy_provider/cx.yaml
-    url: "https://xn--9kqs1lo79d.cc/api/v1/chuixue?token=6cbcf81cb9e3d7617e586ac9321aefa0"
+    url: ""
 
 profile:
   store-selected: true
@@ -54,14 +54,6 @@ ntp:
   server: ntp.ntsc.ac.cn
   port: 123
   interval: 60
-
-hosts:
-  'dns.alidns.com': ['223.5.5.5', '223.6.6.6', '2400:3200::1', '2400:3200:baba::1']
-  'doh.pub': ['1.12.12.12', '120.53.53.53', '2402:4e00::', '2402:4e00:1::']
-  'dns.cloudflare.com': ['1.1.1.1', '1.0.0.1', '2606:4700:4700::1111', '2606:4700:4700::1001']
-  'dns.google': ['8.8.8.8', '8.8.4.4', '2001:4860:4860::8888', '2001:4860:4860::8844']
-  'services.googleapis.cn': ['services.googleapis.com']
-  'google.cn': ['google.com']
 
 sniffer:
   enable: true
@@ -78,20 +70,11 @@ sniffer:
       ports: [443, 8443]
   force-domain:
     - "+.v2ex.com"
-    - "+.netflix.com"
-    - "+.nflxvideo.net"
-    - "+.amazonaws.com"
-    - "+.media.dssott.com"
   skip-domain:
     - "Mijia Cloud"
-    - "+.io.mi.com"
-    - "+.oray.com"
-    - "+.sunlogin.net"
-    - "+.apple.com"
-    - "+.push.apple.com"
 
 tun:
-  enable: false
+  enable: true
   device: Meta
   stack: mips
   congestion-controller: cubic
@@ -134,28 +117,25 @@ dns:
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
-    - 2400:3200::1
   proxy-server-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
   nameserver-policy:
-    "+.arpa":
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
     "RULE-SET:CN_Domain":
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query
     "RULE-SET:Private_Domain":
-      - system
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query
     "RULE-SET:Fake-IP-Filter":
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query
   nameserver:
-    - https://dns.cloudflare.com/dns-query
-    - https://dns.google/dns-query
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
   direct-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
   direct-nameserver-follow-policy: true
 
 pr: &pr
@@ -227,7 +207,14 @@ rule-providers:
     <<: *Domain
     path: ./rules/GamesCN_Domain.mrs
     url: "https://v6.gh-proxy.org/https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/games-cn.mrs"
-
+  Facebook_Domain:
+    <<: *Domain
+    path: ./rules/Facebook_Domain.mrs
+    url: "https://v6.gh-proxy.org/https://github.com/peiyingyao/Rule-for-OCD/raw/refs/heads/master/rule/Clash/Facebook/Facebook_OCD_Domain.mrs"
+  Facebook_IP:
+    <<: *IPCIDR
+    path: ./rules/Facebook_IP.mrs
+    url: "https://v6.gh-proxy.org/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo-lite/geoip/facebook.mrs"
 rules:
   - RULE-SET,Applications,DIRECT
   - RULE-SET,Fake-IP-Filter,DIRECT
@@ -237,6 +224,8 @@ rules:
   - RULE-SET,GamesCN_Domain,DIRECT
   - RULE-SET,AI_Domain,AI
   - RULE-SET,AI_IP,AI,no-resolve
+  - RULE-SET,Facebook_Domain,AI
+  - RULE-SET,Facebook_IP,AI,no-resolve
   - RULE-SET,Telegram_Domain,TG
   - RULE-SET,Telegram_IP,TG,no-resolve
   - RULE-SET,CN_Domain,DIRECT
